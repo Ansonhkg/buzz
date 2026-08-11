@@ -2,6 +2,10 @@ import * as React from "react";
 import type { QueryClient } from "@tanstack/react-query";
 
 import {
+  continueWithGoogleSso,
+  isGoogleSsoEnabled,
+} from "@/features/onboarding/lib/googleSso";
+import {
   getIdentity,
   importIdentity,
   persistCurrentIdentity,
@@ -109,6 +113,28 @@ export function MachineOnboardingFlow({
     [continueWithIdentity, queryClient],
   );
 
+  const googleSsoEnabled = isGoogleSsoEnabled();
+
+  const continueWithGoogle = React.useCallback(async () => {
+    setIsPending(true);
+    setError(null);
+    try {
+      const result = await continueWithGoogleSso();
+      const identity = await getIdentity();
+      queryClient.setQueryData(["identity"], identity);
+      setSelectedPubkey(result.pubkey);
+      setPage("backup");
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Google sign-in failed. Is emulate + buzz-sso-server running?",
+      );
+    } finally {
+      setIsPending(false);
+    }
+  }, [queryClient]);
+
   return (
     <div
       className={`buzz-onboarding-neutral-theme buzz-startup-shell flex max-h-dvh items-start justify-center overflow-x-hidden overflow-y-auto px-4 text-foreground ${
@@ -151,13 +177,33 @@ export function MachineOnboardingFlow({
                 <p className="mt-4 text-sm text-destructive">{error}</p>
               ) : null}
               <div className="mt-10 flex flex-col items-center gap-3">
+                {googleSsoEnabled ? (
+                  <Button
+                    className={ONBOARDING_LANDING_CTA_CLASS}
+                    data-testid="continue-with-google"
+                    disabled={isPending}
+                    onClick={() => void continueWithGoogle()}
+                    type="button"
+                  >
+                    {isPending
+                      ? "Waiting for Google…"
+                      : "Continue with Google"}
+                  </Button>
+                ) : null}
                 <Button
-                  className={ONBOARDING_LANDING_CTA_CLASS}
+                  className={
+                    googleSsoEnabled
+                      ? "h-9 rounded-full bg-foreground/10 px-5 hover:bg-foreground/15"
+                      : ONBOARDING_LANDING_CTA_CLASS
+                  }
                   disabled={isPending}
                   onClick={() => void loadFreshIdentity()}
                   type="button"
+                  variant={googleSsoEnabled ? "ghost" : "default"}
                 >
-                  {isPending ? "Saving identity…" : "Create a new identity key"}
+                  {isPending && !googleSsoEnabled
+                    ? "Saving identity…"
+                    : "Create a new identity key"}
                 </Button>
                 <Button
                   className="h-9 rounded-full bg-foreground/10 px-5 hover:bg-foreground/15"
@@ -168,6 +214,12 @@ export function MachineOnboardingFlow({
                 >
                   Use an existing key
                 </Button>
+                {googleSsoEnabled ? (
+                  <p className="max-w-[420px] text-xs leading-5 text-muted-foreground">
+                    Local SSO POC: vercel-labs/emulate Google + buzz-sso-server.
+                    Requires both on localhost (see buzz-fork README).
+                  </p>
+                ) : null}
               </div>
               <IdentityKeyHelpDialog />
             </OnboardingSlideTransition>

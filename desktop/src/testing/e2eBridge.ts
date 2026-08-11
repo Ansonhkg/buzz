@@ -10634,6 +10634,13 @@ export function maybeInstallE2eTauriMocks() {
           payload as Parameters<typeof handleGetEvent>[0],
           activeConfig,
         );
+      case "oauth_loopback_await":
+        // Desktop Google SSO POC — never auto-complete in E2E (would hang).
+        // Specs that need SSO should mock `continueWithGoogleSso` or inject
+        // identity; this returns a deterministic failure so tests fail closed.
+        throw new Error(
+          "oauth_loopback_await is not supported in the E2E mock bridge",
+        );
       case "sign_event":
         window.__BUZZ_E2E_SIGNED_EVENTS__?.push({
           content: (payload as { content: string }).content,

@@ -707,6 +707,7 @@ pub fn run() {
             discover_managed_agent_prereqs,
             sign_event,
             sign_nostr_identity_binding,
+            oauth_loopback_await,
             sign_out,
             decrypt_observer_event,
             build_observer_control_event,
