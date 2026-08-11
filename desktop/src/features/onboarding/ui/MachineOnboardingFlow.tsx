@@ -24,6 +24,7 @@ import {
 import { OnboardingFooterProvider } from "./OnboardingFooter";
 import { OnboardingSlideTransition } from "./OnboardingSlideTransition";
 import { SetupStep } from "./SetupStep";
+import { SignInWithGoogleButton } from "./SignInWithGoogleButton";
 
 export type MachineOnboardingPage =
   | "identity"
@@ -178,17 +179,11 @@ export function MachineOnboardingFlow({
               ) : null}
               <div className="mt-10 flex flex-col items-center gap-3">
                 {googleSsoEnabled ? (
-                  <Button
-                    className={ONBOARDING_LANDING_CTA_CLASS}
-                    data-testid="continue-with-google"
+                  <SignInWithGoogleButton
                     disabled={isPending}
+                    isPending={isPending}
                     onClick={() => void continueWithGoogle()}
-                    type="button"
-                  >
-                    {isPending
-                      ? "Waiting for Google…"
-                      : "Continue with Google"}
-                  </Button>
+                  />
                 ) : null}
                 <Button
                   className={
